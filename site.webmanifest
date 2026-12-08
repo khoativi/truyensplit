@@ -1,0 +1,21 @@
+{
+  "name": "TruyenSplit — Tách chương EPUB, MOBI ra TXT cho NotebookLM",
+  "short_name": "TruyenSplit",
+  "description": "Tải lên file EPUB, MOBI, TXT — tự động tách chương ra file .txt theo tên truyện, xử lý 100% trên trình duyệt cho Google NotebookLM.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090B10",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

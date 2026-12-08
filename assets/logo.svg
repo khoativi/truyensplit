@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ts-grad" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1" />
+      <stop offset="55%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="ts-page" x1="18" y1="16" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E0E7FF" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ts-grad)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5" />
+  <!-- Open book / sliced chapter pages -->
+  <path d="M16 20.5C16 18.567 17.567 17 19.5 17H30V45.5H19.5C17.567 45.5 16 47.067 16 49V20.5Z" fill="url(#ts-page)" fill-opacity="0.95" />
+  <path d="M48 20.5C48 18.567 46.433 17 44.5 17H34V45.5H44.5C46.433 45.5 48 47.067 48 49V20.5Z" fill="url(#ts-page)" fill-opacity="0.82" />
+  <!-- Clean split divider line -->
+  <rect x="31" y="13" width="2" height="38" rx="1" fill="#FFFFFF" />
+  <!-- Text lines on left page -->
+  <rect x="20" y="23" width="7" height="2" rx="1" fill="#4F46E5" fill-opacity="0.6" />
+  <rect x="20" y="28" width="7" height="2" rx="1" fill="#4F46E5" fill-opacity="0.45" />
+  <rect x="20" y="33" width="5" height="2" rx="1" fill="#4F46E5" fill-opacity="0.45" />
+  <!-- Text lines on right page -->
+  <rect x="37" y="23" width="7" height="2" rx="1" fill="#4F46E5" fill-opacity="0.6" />
+  <rect x="37" y="28" width="7" height="2" rx="1" fill="#4F46E5" fill-opacity="0.45" />
+  <rect x="37" y="33" width="5" height="2" rx="1" fill="#4F46E5" fill-opacity="0.45" />
+</svg>

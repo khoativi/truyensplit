@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TruyenSplit — Tách chương EPUB, MOBI ra TXT cho NotebookLM</title>
+  <meta name="description" content="TruyenSplit giúp tải lên file truyện EPUB, MOBI, PRC, TXT, HTML và tự động cắt thành từng chương .txt, gom vào thư mục mang tên truyện để tải lên Google NotebookLM. Xử lý 100% cục bộ trên trình duyệt." />
+  <meta name="keywords" content="TruyenSplit, cắt truyện, tách chương epub, mobi sang txt, epub to txt, notebooklm, google notebooklm, ebook splitter" />
+  <meta name="author" content="TruyenSplit" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#090b10" media="(prefers-color-scheme: dark)" />
+
+  <!-- Favicon & Web App Manifest -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TruyenSplit" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="TruyenSplit — Tách chương EPUB, MOBI ra TXT cho NotebookLM" />
+  <meta property="og:description" content="Tải lên file EPUB, MOBI, TXT — tự động tách chương ra file .txt theo tên truyện, tối ưu 50 nguồn cho Google NotebookLM. Xử lý 100% trên trình duyệt." />
+  <meta property="og:image" content="assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="TruyenSplit — Tách chương EPUB, MOBI ra TXT cho NotebookLM" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TruyenSplit — Tách chương EPUB, MOBI ra TXT cho NotebookLM" />
+  <meta name="twitter:description" content="Tải lên file EPUB, MOBI, TXT — tự động tách chương ra file .txt theo tên truyện, tối ưu cho Google NotebookLM." />
+  <meta name="twitter:image" content="assets/og-image.png" />
+
+  <!-- Prevent dark mode FOUC -->
+  <script>
+    (function () {
+      const saved = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (saved === "dark" || (!saved && prefersDark)) {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+            serif: ["Newsreader", "Georgia", "serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+</head>
+<body class="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#090B10] dark:text-zinc-100 antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300 transition-colors duration-200">
+  <!-- Subtle ambient top glow -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(99,102,241,0.14),transparent)] dark:bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(99,102,241,0.22),transparent)]"></div>
+
+  <div class="mx-auto flex min-h-screen max-w-3xl flex-col px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Top Bar -->
+    <nav class="mb-10 flex items-center justify-between">
+      <a href="./" class="flex items-center gap-2.5 group focus:outline-none">
+        <img
+          src="assets/logo.svg"
+          alt="TruyenSplit Logo"
+          width="36"
+          height="36"
+          class="h-9 w-9 rounded-xl shadow-sm shadow-indigo-500/20 transition-transform duration-200 group-hover:scale-105"
+        />
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">TruyenSplit</span>
+          <span class="rounded-md border border-indigo-200/80 bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300">
+            NotebookLM
+          </span>
+        </div>
+      </a>
+
+      <button
+        id="themeToggleBtn"
+        type="button"
+        aria-label="Chuyển đổi giao diện sáng / tối"
+        title="Chuyển đổi giao diện sáng / tối"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200/80 bg-white/80 text-zinc-600 shadow-xs backdrop-blur transition hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+      >
+        <!-- Sun (shown in dark mode) -->
+        <svg id="sunIcon" class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" /><path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" /><path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+        <!-- Moon (shown in light mode) -->
+        <svg id="moonIcon" class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Hero Header -->
+    <header class="mb-8 text-center">
+      <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200/70 bg-indigo-50/80 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-indigo-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+        100% xử lý cục bộ trên trình duyệt
+      </div>
+      <h1 class="mb-3 font-serif text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+        Cắt truyện thành từng chương
+        <code class="mx-1 rounded-lg border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[0.78em] font-medium text-indigo-600 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-indigo-400">.txt</code>
+      </h1>
+      <p class="mx-auto max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-[15px] dark:text-zinc-400">
+        Tải lên file <strong class="font-medium text-zinc-800 dark:text-zinc-200">EPUB, MOBI, TXT</strong> — tự động tách chương, đóng gói vào thư mục mang tên truyện để tải thẳng lên Google NotebookLM.
+      </p>
+    </header>
+
+    <main class="flex-1 space-y-6">
+      <!-- Upload Section -->
+      <section id="uploadSection" class="rounded-2xl border border-zinc-200/80 bg-white/90 p-5 shadow-sm shadow-zinc-900/[0.03] backdrop-blur-xl sm:p-6 dark:border-zinc-800/80 dark:bg-zinc-900/70 dark:shadow-none">
+        <div
+          id="dropzone"
+          tabindex="0"
+          role="button"
+          aria-label="Chọn hoặc kéo thả file truyện"
+          class="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-200 bg-zinc-50/60 px-6 py-12 text-center transition-all duration-200 hover:border-indigo-400 hover:bg-indigo-50/40 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/[0.06]"
+        >
+          <input
+            type="file"
+            id="fileInput"
+            accept=".epub,.mobi,.prc,.azw,.txt,.html,.htm"
+            hidden
+          />
+          <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-200/90 bg-white text-indigo-600 shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:border-indigo-200 group-hover:shadow-indigo-500/10 dark:border-zinc-800 dark:bg-zinc-900 dark:text-indigo-400 dark:group-hover:border-indigo-500/40">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <p class="mb-1.5 text-[15px] font-medium text-zinc-900 dark:text-zinc-100">
+            Kéo thả file truyện vào đây hoặc
+            <span class="text-indigo-600 underline decoration-indigo-300 underline-offset-4 group-hover:decoration-indigo-600 dark:text-indigo-400 dark:decoration-indigo-500/50">chọn từ máy</span>
+          </p>
+          <p class="mb-4 text-xs text-zinc-500 dark:text-zinc-400">
+            File được xử lý hoàn toàn ngoại tuyến, không bao giờ gửi lên máy chủ
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <span class="rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">.EPUB</span>
+            <span class="rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">.MOBI</span>
+            <span class="rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">.PRC</span>
+            <span class="rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">.TXT</span>
+            <span class="rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">.HTML</span>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden flex items-center justify-center gap-3 py-10 text-sm text-zinc-600 dark:text-zinc-400">
+          <div class="h-5 w-5 animate-spin rounded-full border-2 border-zinc-300 border-t-indigo-600 dark:border-zinc-700 dark:border-t-indigo-400"></div>
+          <p id="loadingText">Đang đọc và phân tích cấu trúc truyện...</p>
+        </div>
+
+        <!-- Error Box -->
+        <div id="errorBox" role="alert" class="hidden mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"></div>
+      </section>
+
+      <!-- Result Section -->
+      <section id="resultSection" class="hidden rounded-2xl border border-zinc-200/80 bg-white/95 p-5 shadow-sm shadow-zinc-900/[0.03] backdrop-blur-xl sm:p-6 dark:border-zinc-800/80 dark:bg-zinc-900/75 dark:shadow-none">
+        <!-- Book Title + Reset Row (aligned inline) -->
+        <div class="mb-5">
+          <label for="bookTitleInput" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Tên truyện (Tên thư mục tải về)
+          </label>
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
+            <input
+              type="text"
+              id="bookTitleInput"
+              placeholder="Nhập tên truyện..."
+              class="min-w-0 flex-1 rounded-xl border border-zinc-200 bg-zinc-50/80 px-3.5 py-2.5 text-base font-semibold text-zinc-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/10 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-100 dark:focus:border-indigo-500 dark:focus:bg-zinc-950"
+            />
+            <button
+              id="resetBtn"
+              type="button"
+              title="Chọn file khác"
+              class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              Đổi file khác
+            </button>
+          </div>
+          <p id="bookSubmeta" class="mt-2 text-xs text-zinc-500 dark:text-zinc-400"></p>
+        </div>
+
+        <!-- Stats -->
+        <div class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-950/60">
+            <div id="statChapters" class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">0</div>
+            <div class="text-xs text-zinc-500 dark:text-zinc-400">Chương đã chọn</div>
+          </div>
+          <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-950/60">
+            <div id="statWords" class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">0</div>
+            <div class="text-xs text-zinc-500 dark:text-zinc-400">Tổng số từ</div>
+          </div>
+          <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-950/60">
+            <div id="statFiles" class="text-xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400">0</div>
+            <div class="text-xs text-zinc-500 dark:text-zinc-400">File .txt xuất ra</div>
+          </div>
+        </div>
+
+        <!-- Export Mode -->
+        <div class="mb-5 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-zinc-800/80 dark:bg-zinc-950/60">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Chế độ xuất file
+            </span>
+            <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-100/90 p-1 dark:border-zinc-800 dark:bg-zinc-900" role="radiogroup" aria-label="Chế độ xuất file">
+              <label class="cursor-pointer">
+                <input type="radio" name="exportMode" value="single" checked class="peer sr-only" />
+                <span class="block rounded-md px-3 py-1.5 text-xs font-medium text-zinc-600 transition peer-checked:bg-white peer-checked:text-zinc-900 peer-checked:shadow-xs dark:text-zinc-400 dark:peer-checked:bg-zinc-800 dark:peer-checked:text-white">
+                  Mỗi chương 1 file
+                </span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="exportMode" value="merge" class="peer sr-only" />
+                <span class="block rounded-md px-3 py-1.5 text-xs font-medium text-zinc-600 transition peer-checked:bg-white peer-checked:text-zinc-900 peer-checked:shadow-xs dark:text-zinc-400 dark:peer-checked:bg-zinc-800 dark:peer-checked:text-white">
+                  Gộp cho NotebookLM
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div id="mergeControls" class="hidden mt-3 flex flex-wrap items-center gap-2.5 border-t border-zinc-200/80 pt-3 text-xs text-zinc-700 dark:border-zinc-800/80 dark:text-zinc-300">
+            <label for="chaptersPerFile">Số chương mỗi file:</label>
+            <input
+              type="number"
+              id="chaptersPerFile"
+              min="2"
+              max="500"
+              value="10"
+              class="w-20 rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+            />
+            <button id="autoNotebookBtn" type="button" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+              Tự động chia ≤ 45 file
+            </button>
+          </div>
+
+          <p id="notebookHint" class="hidden mt-3 rounded-lg border px-3 py-2 text-xs leading-relaxed"></p>
+        </div>
+
+        <!-- Primary & Secondary Export Buttons -->
+        <div class="mb-3 flex flex-col gap-2.5 sm:flex-row">
+          <button
+            id="downloadZipBtn"
+            type="button"
+            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-indigo-600 to-indigo-700 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 ring-1 ring-inset ring-white/15 transition hover:from-indigo-500 hover:to-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="downloadZipText">Tải thư mục (.ZIP)</span>
+          </button>
+
+          <button
+            id="saveFolderBtn"
+            type="button"
+            title="Lưu trực tiếp thành thư mục trên máy (Chrome/Edge)"
+            class="hidden inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 shadow-xs transition hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus:ring-4 focus:ring-zinc-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+            </svg>
+            Lưu trực tiếp vào thư mục
+          </button>
+        </div>
+
+        <div id="exportStatus" class="hidden mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"></div>
+
+        <!-- Chapter List Header -->
+        <div class="mt-6 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Danh sách chương</h2>
+            <span id="selectedBadge" class="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"></span>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <button id="selectAllBtn" type="button" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+              Chọn tất cả
+            </button>
+            <span class="text-zinc-300 dark:text-zinc-700">·</span>
+            <button id="deselectShortBtn" type="button" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+              Bỏ trang ngắn (&lt;100 từ)
+            </button>
+          </div>
+        </div>
+
+        <div id="chapterList" class="custom-scrollbar max-h-[360px] divide-y divide-zinc-100 overflow-y-auto rounded-xl border border-zinc-200/80 bg-white dark:divide-zinc-800/80 dark:border-zinc-800/80 dark:bg-zinc-950/50"></div>
+      </section>
+
+      <!-- 3-step guide -->
+      <section class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="flex items-start gap-3 rounded-xl border border-zinc-200/80 bg-white/80 p-4 dark:border-zinc-800/80 dark:bg-zinc-900/50">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-600 ring-1 ring-inset ring-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30">1</span>
+          <div>
+            <h3 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Tải file truyện lên</h3>
+            <p class="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Chọn file EPUB, MOBI hoặc TXT từ máy tính của bạn.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 rounded-xl border border-zinc-200/80 bg-white/80 p-4 dark:border-zinc-800/80 dark:bg-zinc-900/50">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-600 ring-1 ring-inset ring-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30">2</span>
+          <div>
+            <h3 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Tải thư mục .txt</h3>
+            <p class="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Các chương được gom vào thư mục mang đúng tên truyện.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 rounded-xl border border-zinc-200/80 bg-white/80 p-4 dark:border-zinc-800/80 dark:bg-zinc-900/50">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-600 ring-1 ring-inset ring-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30">3</span>
+          <div>
+            <h3 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Đưa lên NotebookLM</h3>
+            <p class="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Giải nén và kéo thả các file .txt vào nguồn NotebookLM.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-10 pt-6 text-center text-xs text-zinc-400 dark:text-zinc-500">
+      TruyenSplit · Xử lý hoàn toàn cục bộ trên trình duyệt · Không lưu trữ hay gửi dữ liệu ra ngoài
+    </footer>
+  </div>
+
+  <!-- Chapter Preview Modal -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div id="modalBackdrop" class="absolute inset-0 bg-zinc-950/60 backdrop-blur-xs"></div>
+    <div class="relative flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+      <div class="flex items-center justify-between gap-3 border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
+        <div class="min-w-0 flex-1">
+          <h3 id="previewModalTitle" class="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">Xem trước chương</h3>
+          <p id="previewModalMeta" class="text-[11px] text-zinc-500 dark:text-zinc-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="copyChapterBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+          >
+            Sao chép
+          </button>
+          <button
+            id="closeModalBtn"
+            type="button"
+            aria-label="Đóng"
+            class="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="custom-scrollbar overflow-y-auto px-5 py-4">
+        <pre id="previewModalText" class="whitespace-pre-wrap break-words font-sans text-sm leading-7 text-zinc-800 dark:text-zinc-200"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="parsers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
