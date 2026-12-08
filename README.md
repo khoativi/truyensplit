@@ -15,7 +15,7 @@
 
 ## Tính năng nổi bật
 
-- **Hỗ trợ đa định dạng**: Đọc trực tiếp `.epub`, `.mobi`, `.prc`, `.azw` (không DRM, nén PalmDOC), `.txt` và `.html`.
+- **Hỗ trợ đa định dạng & xử lý nhiều truyện cùng lúc**: Đọc trực tiếp một hoặc nhiều file `.epub`, `.mobi`, `.prc`, `.azw` (không DRM, nén PalmDOC), `.txt` và `.html` trong cùng một lượt; hỗ trợ thêm/bỏ truyện, chuyển tab chỉnh sửa từng truyện và xuất hàng loạt thành 1 file `.ZIP` chứa nhiều thư mục riêng biệt theo từng tên truyện.
 - **100% riêng tư & cục bộ**: Mọi bước đọc file, tách chương và nén ZIP đều chạy ngay trên trình duyệt của bạn, không gửi dữ liệu lên máy chủ.
 - **Đóng gói theo tên truyện**:
   - Tự động nhận diện tên truyện & tác giả từ metadata (cho phép chỉnh sửa trước khi tải).
